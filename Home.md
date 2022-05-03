@@ -1,4 +1,4 @@
-Aquarium Bait - is the source of images for the Aquarium distributed resource management system. It provides a way to build images, upload them to artifact storage and use them to run static or dynamic environments to serve various workloads.
+Aquarium Bait - is the source of images for the [Aquarium](https://github.com/adobe/aquarium-fish/wiki/Aquarium) distributed resource management system. It provides a way to build images, upload them to artifact storage and use them to run static or dynamic environments to serve various workloads.
 
 > CO: Bait - is what the Fish eats
 
@@ -6,7 +6,7 @@ It uses Packer and simplified Ansible scripts to easy the image building, suppor
 
 ## Build process
 
-{IMG}
+[[img/Aquarium_Bait-image_building_process.png|alt=Aquarium Bait - Image building process]]
 
 The question "how the images built?" is not that easy to answer - it's for sure the matter of confidence, because noone wants their images (even the short-live dynamic ones) to be contaminated with unneeded software. That's why we using only the trusted sources for the images - immutable ISO files or well-known docker images for base OS image.
 
@@ -15,6 +15,14 @@ In order to be sure the environment will not be contaminated from outside or ins
 But we still need to get the artifacts from outside, right? That's why we using Ansible - it allows us to relatively simple connect to the VM and execute on the Host side too. So we downloading the artifacts to the Host and after that uploading them to VM.
 
 ### Optimizations
+
+Only a couple of major optimizations was planned for Bait:
+* **Layering** - the images are forming a tree where Base OS is a root and there are multiple branches on top of it
+* **Compression** - using the tar.xz for it's highest compression rate and multithread pack/unpack
+
+Both those optimizations allows us to save the storage space, reuse the images which are not modifying often to not reload or rebuild them each time.
+
+[[img/Aquarium_Bait-images_and_labels_lifecycle.png|alt=Aquarium Bait - Images and Labels lifecycle]]
 
 The complex optimizations (like removing system files) are mostly skipped due to their potential instability and undefined behavior, but some unnecessary services could be stopped.
 
